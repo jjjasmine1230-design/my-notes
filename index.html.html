@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jasmine's Note ── 法律筆記</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;600&display=swap');
+
+:root {
+  /* 基礎背景與中性色 */
+  --bg: #faf7f4;        
+  --surface: #ffffff;   
+  --surface2: #f2e8e8;  
+  --border: #ede5e5;    
+  --text: #3a2e2e;      
+  --muted: #9a8a8a;     
+
+  /* 粉紅色系 (保留你原本的乾燥粉) */
+  --pk0: #faf7f4;       
+  --pk1: #f2e8e8;       
+  --pk2: #e8d5d5;       
+  --pk3: #c9a8a8;       
+  --pk4: #b08080;       
+
+  /* ----------------------------------------------- */
+  /* 莫蘭迪藍色系更新 (取代原本的紫色)               */
+  /* ----------------------------------------------- */
+  
+  /* 原本最紫的 pk5 改為深霧藍，這是修正文字紫色的關鍵 */
+  --pk5: #7d8f9e;       
+
+  --lv0: #faf7f4;
+  --lv1: #d9e4eb; /* 淺藍色 */
+  --lv2: #b9c9d6; /* 中度藍 */
+
+  /* 排版尺寸 */
+  --sb: 280px; 
+  --hh: 54px;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden;display:flex;flex-direction:column;font-size:14px;}
+
+
+
+/* ── Header ── */
+.hdr{height:var(--hh);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;padding:0 16px;flex-shrink:0;box-shadow:0 1px 8px rgba(212,84,124,0.06);}
+.logo{font-family:'Noto Serif TC',serif;font-size:19px;font-weight:700;color:var(--pk4);letter-spacing:-0.5px;display:flex;align-items:center;gap:6px;}
+.logo-sub{color:var(--pk3);font-weight:400;}
+.hdr-search{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--pk0);border:1px solid var(--pk2);border-radius:20px;padding:6px 14px;width:220px;transition:border 0.2s;}
+.hdr-search:focus-within{border-color:var(--pk3);}
+.hdr-search input{border:none;background:transparent;outline:none;font-size:13px;color:var(--text);width:100%;font-family:inherit;}
+.hdr-search input::placeholder{color:var(--muted);}
+.hdr-btn{background:transparent;border:1px solid var(--pk2);color:var(--pk4);padding:5px 12px;border-radius:16px;cursor:pointer;font-size:12px;font-weight:500;transition:all 0.15s;font-family:inherit;}
+.hdr-btn:hover{background:var(--pk1);border-color:var(--pk3);}
+
+/* ── Body layout ── */
+.body{display:flex;flex:1;overflow:hidden;}
+
+/* ── Sidebar ── */
+.sb{width:var(--sb);background:var(--surface2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden;transition:width 0.2s;}
+.sb.collapsed{width:0;border:none;}
+.sb-hdr{padding:10px 12px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0;}
+.sb-title{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);display:flex;align-items:center;gap:6px;}
+.sb-add{background:var(--pk3);color:white;border:none;border-radius:4px;padding:2px 6px;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;transition:background 0.15s;}
+.sb-add:hover{background:var(--pk4);}
+.sb-tree{flex:1;overflow-y:auto;padding:6px;display:flex;flex-direction:column;}
+.sb-tree::-webkit-scrollbar{width:3px;}
+.sb-tree::-webkit-scrollbar-thumb{background:var(--pk2);border-radius:2px;}
+
+.trash-section { margin-top:auto; border-top:1px solid var(--border); padding-top:6px; }
+
+.ti{cursor:pointer;border-radius:8px;margin-bottom:1px;}
+.ti-row{display:flex;align-items:center;gap:5px;padding:6px 8px;border-radius:8px;transition:background 0.1s;}
+.ti-row:hover{background:var(--pk1);}
+.ti-row.active{background:var(--pk2);}
+.ti-toggle{width:12px;font-size:9px;color:var(--muted);transition:transform 0.15s;flex-shrink:0;}
+.ti-toggle.open{transform:rotate(90deg);}
+.ti-icon{font-size:12px;}
+.ti-label{font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ti-children{padding-left:18px;display:none;}
+.ti-children.open{display:block;}
+
+/* ── 側邊欄懸停按鈕 ── */
+.ti-actions { display: none; margin-left: auto; align-items: center; gap: 2px; padding-right: 2px; }
+.ti-row:hover .ti-actions { display: flex; }
+.ti-act { background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 11px; padding: 3px 5px; border-radius: 4px; display:flex; align-items:center; justify-content:center; }
+.ti-act:hover { background: white; color: var(--pk4); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.ti-act.danger:hover { color: #d93838; }
+
+/* ── Main ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+/* ── Toolbar ── */
+.tb{background:var(--surface);border-bottom:1px solid var(--border);padding:5px 12px;display:flex;gap:4px;flex-wrap:wrap;align-items:center;flex-shrink:0;}
+.tb-grp{display:flex;gap:1px;background:var(--pk0);border:1px solid var(--pk1);border-radius:9px;padding:2px;}
+.tb-btn{background:transparent;border:none;border-radius:7px;padding:5px 9px;cursor:pointer;color:var(--muted);font-size:12px;transition:all 0.1s;font-weight:500;white-space:nowrap;font-family:inherit;display:flex;align-items:center;gap:3px;}
+.tb-btn:hover{background:white;color:var(--pk4);box-shadow:0 1px 4px rgba(212,84,124,0.12);}
+.tb-sep{width:1px;background:var(--border);margin:0 2px;}
+.tb-sel{border:none;background:transparent;border-radius:7px;padding:5px 7px;cursor:pointer;color:var(--muted);font-size:12px;outline:none;font-family:inherit;}
+.tb-sel:hover{background:white;color:var(--pk4);}
+.sb-toggle-btn{background:transparent;border:1px solid var(--border);border-radius:7px;padding:5px 8px;cursor:pointer;color:var(--muted);font-size:14px;transition:all 0.15s;}
+.sb-toggle-btn:hover{border-color:var(--pk3);color:var(--pk4);}
+
+/* ── Editor area ── */
+.ew{flex:1;overflow-y:auto;padding:36px 52px;background:var(--bg); scroll-behavior: smooth;}
+.ew::-webkit-scrollbar{width:6px;}
+.ew::-webkit-scrollbar-thumb{background:var(--pk2);border-radius:3px;}
+.note-title{width:100%;border:none;background:transparent;outline:none;font-family:'Noto Serif TC',serif;font-size:28px;font-weight:700;color:var(--pk4);margin-bottom:6px;caret-color:var(--pk3);}
+.note-title::placeholder{color:var(--pk2);}
+.note-meta{font-size:12px;color:var(--muted);margin-bottom:8px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+.tag{display:inline-flex;align-items:center;gap:3px;background:var(--pk1);color:var(--pk4);border-radius:10px;padding:2px 8px;font-size:11px;font-weight:500;margin:2px;}
+.tag .x{cursor:pointer;opacity:0.6;font-size:12px;}
+.tag .x:hover{opacity:1;}
+.note-divider{border:none;border-top:1px solid var(--pk1);margin:6px 0 24px;}
+.editor{min-height:500px;outline:none;line-height:1.9;font-size:14px;color:var(--text);}
+.editor:empty::before{content:'開始輸入筆記...';color:var(--pk2);}
+.editor p{margin-bottom:8px;}
+.editor h2{font-family:'Noto Serif TC',serif;font-size:18px;font-weight:700;color:var(--pk4);margin:22px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--pk1);}
+.editor h3{font-size:15px;font-weight:600;color:var(--pk5);margin:14px 0 6px;}
+.editor a{color:var(--pk4);text-decoration:underline;cursor:pointer;}
+.editor a:hover{color:var(--pk5);}
+.editor strong{font-weight:600;color:var(--pk5);}
+
+/* ── Blocks ── */
+.b-hl{border-left:3px solid var(--pk3);background:var(--pk0);padding:8px 14px;border-radius:0 8px 8px 0;margin:10px 0;font-size:13px;color:var(--muted);outline:none;}
+.b-tree{border:1px solid var(--pk2);border-radius:var(--radius);padding:14px 16px;margin:14px 0;background:var(--pk0);}
+.b-tree-title{font-size:11px;font-weight:600;color:var(--pk4);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.mind-svg{width:100%;overflow:visible;}
+.b-table-wrap{margin:12px 0;overflow-x:auto;border-radius:var(--radius);border:1px solid var(--pk1);}
+.note-table{border-collapse:collapse;width:100%;font-size:13px;}
+.note-table td,.note-table th{border:1px solid var(--pk1);padding:8px 10px;min-width:80px;outline:none;}
+.note-table th{background:var(--pk1);font-weight:600;color:var(--pk4);font-size:12px;font-family:'Noto Serif TC',serif;}
+.note-table td:focus{background:var(--pk0);box-shadow:inset 0 0 0 2px var(--pk2);}
+.note-table tr:nth-child(even) td{background:#fdf5f8;}
+.b-ex{border:1px solid var(--lv2);border-radius:var(--radius);margin:14px 0;background:var(--lv0);overflow:hidden;}
+.b-ex-hdr{padding:9px 14px;background:var(--lv1);display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none;}
+.b-ex-hdr-t{font-size:12px;font-weight:600;color:#6f7880;display:flex;align-items:center;gap:6px;}
+.b-ex-toggle{font-size:11px;color:#6f7880;background:white;border:1px solid var(--lv2);border-radius:10px;padding:2px 10px;cursor:pointer;font-family:inherit;transition:all 0.15s;}
+.b-ex-toggle:hover{background:var(--lv2);}
+.b-ex-body{padding:14px;}
+.b-ex-body.collapsed{display:none;}
+.ex-sec{margin-bottom:12px;}
+.ex-sec-t{font-size:10px;font-weight:600;color:#6f7880;text-transform:uppercase;letter-spacing:0.7px;margin-bottom:6px;}
+.ex-q{background:white;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.8;border:1px solid var(--lv2);outline:none;}
+.ex-a{background:white;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.8;border:1px solid var(--lv2);border-left:3px solid #6f7880;outline:none;}
+
+/* ── Right panel ── */
+.rp{width:240px;border-left:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;flex-shrink:0;}
+.rp-tabs{display:flex;border-bottom:1px solid var(--border);}
+.rp-tab{flex:1;padding:10px 4px;text-align:center;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.1s;font-family:inherit;background:none;border-top:none;border-left:none;border-right:none;}
+.rp-tab.active{color:var(--pk4);border-bottom-color:var(--pk3);}
+.rp-body{flex:1;overflow-y:auto;padding:12px;}
+.rp-body::-webkit-scrollbar{width:3px;}
+.rp-body::-webkit-scrollbar-thumb{background:var(--pk1);border-radius:2px;}
+.rp-sec{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin:14px 0 7px;}
+.rp-sec:first-child{margin-top:0;}
+.oi{padding:5px 8px;cursor:pointer;border-radius:6px;font-size:12px;color:var(--muted);transition:all 0.1s;display:flex;align-items:center;gap:5px;}
+.oi:hover{background:var(--pk0);color:var(--text);}
+.oi.h1{font-weight:600;color:var(--pk4);}
+.oi.h2{padding-left:16px;}
+.oi.h3{padding-left:28px;font-size:11px;}
+.li-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;cursor:pointer;border:1px solid var(--border);margin-bottom:4px;transition:all 0.1s;font-size:12px;}
+.li-item:hover{border-color:var(--pk2);background:var(--pk0);}
+
+/* ── Modal ── */
+.mo-overlay{position:fixed;inset:0;background:rgba(46,26,40,0.35);display:none;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(3px);}
+.mo-overlay.open{display:flex;}
+.mo{background:white;border-radius:18px;padding:26px;width:500px;max-width:92vw;box-shadow:0 20px 60px rgba(46,26,40,0.18);max-height:85vh;overflow-y:auto;}
+.mo::-webkit-scrollbar{width:4px;}
+.mo::-webkit-scrollbar-thumb{background:var(--pk2);border-radius:2px;}
+.mo-title{font-family:'Noto Serif TC',serif;font-size:17px;font-weight:700;color:var(--pk4);margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;}
+.mo-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);padding:0 0 0 12px;line-height:1;}
+.mo-close:hover{color:var(--pk4);}
+.mo-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:6px;margin-top:12px;display:block;}
+.mo-input{width:100%;border:1px solid var(--pk2);border-radius:9px;padding:7px 11px;font-size:13px;outline:none;font-family:inherit;color:var(--text);transition:border 0.15s;}
+.mo-input:focus{border-color:var(--pk3);}
+.mo-textarea{width:100%;border:1px solid var(--pk2);border-radius:9px;padding:8px 11px;font-size:13px;outline:none;font-family:inherit;color:var(--text);resize:vertical;transition:border 0.15s;}
+.mo-textarea:focus{border-color:var(--pk3);}
+.mo-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;}
+.btn-p{background:var(--pk3);color:white;border:none;border-radius:10px;padding:8px 18px;cursor:pointer;font-size:13px;font-weight:600;font-family:inherit;transition:background 0.15s;}
+.btn-p:hover{background:var(--pk4);}
+.btn-s{background:var(--pk0);color:var(--pk4);border:1px solid var(--pk2);border-radius:10px;padding:8px 18px;cursor:pointer;font-size:13px;font-weight:600;font-family:inherit;transition:all 0.15s;}
+.btn-s:hover{background:var(--pk1);}
+.mini-btn{background:var(--pk1);color:var(--pk4);border:none;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:12px;font-weight:500;font-family:inherit;transition:all 0.1s;}
+.mini-btn:hover{background:var(--pk2);}
+.tree-child-item{border:1px solid var(--pk1);border-radius:9px;padding:10px;margin-bottom:8px;background:var(--pk0);}
+.tree-child-row{display:flex;gap:6px;margin-bottom:6px;align-items:center;}
+.tree-subs{padding-left:8px;}
+.mo-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.mo-row label{font-size:12px;color:var(--muted);min-width:60px;}
+.mo-num{width:70px;border:1px solid var(--pk2);border-radius:8px;padding:6px 8px;font-size:13px;outline:none;font-family:inherit;text-align:center;}
+.mo-num:focus{border-color:var(--pk3);}
+
+/* ── Search ── */
+#searchPane input{width:100%;border:1px solid var(--pk2);border-radius:9px;padding:7px 11px;font-size:13px;outline:none;font-family:inherit;margin-bottom:10px;}
+#searchPane input:focus{border-color:var(--pk3);}
+
+/* ── Status bar ── */
+.status{height:24px;background:var(--pk0);border-top:1px solid var(--pk1);display:flex;align-items:center;padding:0 16px;gap:16px;flex-shrink:0;}
+.status span{font-size:11px;color:var(--muted);}
+
+/* ── Tooltip ── */
+[title]:hover::after{content:attr(title);position:absolute;background:var(--pk5);color:white;font-size:11px;padding:3px 8px;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:999;transform:translateY(calc(100% + 4px));}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <button class="sb-toggle-btn" onclick="toggleSidebar()" title="顯示/隱藏目錄">☰</button>
+  <div class="logo">💝 茉莉筆記<span class="logo-sub">Law Notes</span></div>
+  <div class="hdr-search">
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke="#e790a6 " stroke-width="1.5"/><path d="M11 11l3 3" stroke="#d4547c" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <input placeholder="搜尋所有筆記..." id="topSearchInput" onclick="openGlobalSearchModal(this.value)" oninput="openGlobalSearchModal(this.value)">
+  </div>
+  <button class="hdr-btn" onclick="newNote()">✦ 新增筆記</button>
+  <button class="hdr-btn" onclick="openModal('tag')">🏷 標籤</button>
+  <button class="hdr-btn" onclick="openModal('help')">？ 說明</button>
+</div>
+
+<div class="body">
+<div class="sb" id="sidebar">
+  <div class="sb-hdr">
+    <span class="sb-title">我的筆記 
+      <button class="sb-add" onclick="addCategory()" title="新增分類">+ 分類</button>
+    </span>
+    <button class="sb-add" onclick="newNote()" title="新增筆記" style="padding:4px 6px; border-radius:50%; width:22px; height:22px; display:flex; align-items:center; justify-content:center;">+</button>
+  </div>
+  <div class="sb-tree" id="sidebarTree">
+    </div>
+</div>
+
+<div class="main">
+  <div class="tb">
+<div class="tb-grp">
+      <select class="tb-sel" onchange="fmtBlock(this.value);this.value=''" title="段落格式">
+        <option value="">格式</option>
+        <option value="h2">標題一</option>
+        <option value="h3">標題二</option>
+        <option value="p">正文</option>
+      </select>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-grp">
+      <select class="tb-sel" onchange="insertList(this.value);this.value=''" title="項次階層">
+        <option value="">項次</option>
+        <option value="1">一、二</option>
+        <option value="2">（一）、（二）</option>
+        <option value="3">1. 、2. </option>
+        <option value="4">(1) 、(2)</option>
+        <option value="5">A、B</option>
+      </select>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-grp">
+      <button class="tb-btn" onclick="fmt('bold')" title="粗體"><b>B</b></button>
+      <button class="tb-btn" onclick="fmt('italic')" title="斜體"><i>I</i></button>
+      <button class="tb-btn" onclick="fmt('underline')" title="底線"><u>U</u></button>
+      <button class="tb-btn" onclick="fmt('strikeThrough')" title="刪除線"><s>S</s></button>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-grp">
+      <button class="tb-btn" onclick="insertHL()" title="插入重點區塊">📌 重點</button>
+      <button class="tb-btn" onclick="openModal('tree')" title="插入樹枝圖">🌿 樹枝圖</button>
+      <button class="tb-btn" onclick="openModal('table')" title="插入表格">⊞ 表格</button>
+      <button class="tb-btn" onclick="openModal('example')" title="插入例題區塊">📝 案例演練</button>
+      <button class="tb-btn" onclick="openModal('link')" title="插入超連結">🔗 連結</button>
+      <button class="tb-btn" onclick="document.execCommand('insertText', false, '§')" title="插入法條符號">§ 法條</button>
+      <button class="tb-btn" onclick="document.execCommand('undo')" title="復原">↩ 復原</button>
+    </div>
+  </div>
+
+  <div class="ew" id="editorWrap">
+    <input class="note-title" id="noteTitle" placeholder="筆記標題...">
+    <div class="note-meta" id="noteMeta">
+      <span id="noteFolderDisplay">📁 民法</span>
+      <span>🗓️ <span id="todayDate"></span></span>
+      <span id="tagArea"></span>
+    </div>
+    <hr class="note-divider">
+    <div class="editor" id="editor" contenteditable="true" spellcheck="false"></div>
+  </div>
+</div>
+
+<div class="rp">
+  <div class="rp-tabs">
+    <button class="rp-tab active" onclick="switchRP('outline',this)">大綱</button>
+    <button class="rp-tab" onclick="switchRP('search',this)">搜尋</button>
+  </div>
+  <div class="rp-body" id="rpBody">
+    </div>
+</div>
+</div>
+
+<div class="status">
+  <span id="wordCount">字數：0</span>
+  <span id="saveStatus">已儲存</span>
+  <span>法典Note v2.2</span>
+</div>
+
+<div class="mo-overlay" id="moOverlay" onclick="closeMoOut(event)">
+  <div class="mo" id="mo"><div id="moContent"></div></div>
+</div>
+
+<script>
+/* ==========================================================================
+   資料結構與初始化 (Data & Persistence)
+   ========================================================================== */
+const STORAGE_KEY = 'lawNotesAppData';
+let currentNoteId = null;
+let saveTimeout = null;
+let currentLocalMatches = []; // 儲存目前右側面板搜尋到的節點
+
+const defaultData = {
+  folders: [
+    {
+      name: "民法", icon: "📚", open: true, subfolders: [
+        { name: "民法總則", icon: "📂", open: true, notes: ["note_1", "note_2", "note_3", "note_4"] },
+        { name: "債編", icon: "📂", open: false, notes: ["note_5", "note_6"] }
+      ]
+    },
+    {
+      name: "未分類", icon: "📦", open: true, subfolders: [], notes: []
+    }
+  ],
+  notes: {
+    "note_1": { title: "法律行為", folderPath: "民法 / 民法總則", date: "2026/04/19", tags: ["重要", "考試必讀"], content: `<h2>一、法律行為的概念</h2><p>法律行為係以<strong>意思表示</strong>為核心要素...</p>` },
+    "note_2": { title: "意思表示詳論", folderPath: "民法 / 民法總則", date: "2026/04/18", tags: [], content: "<h2>意思表示的概念</h2><p>這是關於意思表示的詳細筆記...</p>" },
+    "note_3": { title: "代理制度", folderPath: "民法 / 民法總則", date: "2026/04/18", tags: ["法條"], content: "<h2>代理制度</h2><p>代理的成立要件...</p>" },
+    "note_4": { title: "時效制度", folderPath: "民法 / 民法總則", date: "2026/04/17", tags: [], content: "<h2>消滅時效</h2><p>請求權因一定期間不行使而消滅...</p>" },
+    "note_5": { title: "契約總論", folderPath: "民法 / 債編", date: "2026/04/15", tags: [], content: "<h2>契約之成立</h2><p>要約與承諾...</p>" },
+    "note_6": { title: "侵權行為", folderPath: "民法 / 債編", date: "2026/04/14", tags: [], content: "<h2>侵權行為</h2><p>因故意或過失，不法侵害他人之權利者，負損害賠償責任。</p>" }
+  },
+  trash: []
+};
+
+let appData = JSON.parse(localStorage.getItem(STORAGE_KEY));
+if (!appData) {
+  appData = defaultData;
+}
+if (!appData.trash) appData.trash = []; 
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+  document.getElementById('saveStatus').textContent = '已儲存';
+}
+
+function autoSave() {
+  document.getElementById('saveStatus').textContent = '儲存中...';
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(() => {
+    if (currentNoteId && appData.notes[currentNoteId]) {
+      appData.notes[currentNoteId].title = document.getElementById('noteTitle').value || '未命名筆記';
+      appData.notes[currentNoteId].content = document.getElementById('editor').innerHTML;
+      saveData();
+      updateWC();
+      refreshTree(); 
+      // 編輯內文時如果右側搜尋正在開啟，重新搜尋當前畫面內容
+      const sideSearch = document.getElementById('sideSearchInput');
+      if(sideSearch && sideSearch.value) {
+        doLocalSearch(sideSearch.value);
+      }
+    }
+  }, 1000);
+}
+
+function getToday() {
+  const d = new Date();
+  return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+}
+
+window.onload = function() {
+  refreshTree();
+  const notesKeys = Object.keys(appData.notes);
+  if (notesKeys.length > 0) {
+    loadNote(notesKeys[0]);
+  }
+  
+  const editor = document.getElementById('editor');
+  const title = document.getElementById('noteTitle');
+  editor.addEventListener('input', autoSave);
+  title.addEventListener('input', autoSave);
+};
+
+/* ==========================================================================
+   側邊欄渲染 (Sidebar Rendering)
+   ========================================================================== */
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('collapsed');
+}
+
+function refreshTree() {
+  const container = document.getElementById('sidebarTree');
+  container.innerHTML = '';
+
+  appData.folders.forEach((folder, fIdx) => {
+    const hasChildren = (folder.subfolders && folder.subfolders.length > 0) || (folder.notes && folder.notes.length > 0);
+    const fNode = createTreeNode(folder.name, folder.icon, folder.open, hasChildren, fIdx, null);
+    const fChildren = document.createElement('div');
+    fChildren.className = 'ti-children' + (folder.open ? ' open' : '');
+
+    if (folder.subfolders) {
+      folder.subfolders.forEach((sub, sIdx) => {
+        const sHasChildren = sub.notes && sub.notes.length > 0;
+        const sNode = createTreeNode(sub.name, sub.icon, sub.open, sHasChildren, fIdx, sIdx);
+        const sChildren = document.createElement('div');
+        sChildren.className = 'ti-children' + (sub.open ? ' open' : '');
+
+        if (sub.notes) {
+          sub.notes.forEach(noteId => {
+            if(appData.notes[noteId]) sChildren.appendChild(createNoteNode(noteId));
+          });
+        }
+        if (sHasChildren) {
+          sNode.querySelector('.ti-toggle').onclick = (e) => {
+            e.stopPropagation();
+            sub.open = !sub.open;
+            saveData();
+            sChildren.classList.toggle('open');
+            e.currentTarget.classList.toggle('open');
+          };
+        }
+        fChildren.appendChild(sNode);
+        fChildren.appendChild(sChildren);
+      });
+    }
+
+    if (folder.notes) {
+      folder.notes.forEach(noteId => {
+        if(appData.notes[noteId]) fChildren.appendChild(createNoteNode(noteId));
+      });
+    }
+    
+    if (hasChildren) {
+      fNode.querySelector('.ti-toggle').onclick = (e) => {
+        e.stopPropagation();
+        folder.open = !folder.open;
+        saveData();
+        fChildren.classList.toggle('open');
+        e.currentTarget.classList.toggle('open');
+      };
+    }
+    
+    container.appendChild(fNode);
+    container.appendChild(fChildren);
+  });
+
+  renderTrashBin(container);
+}
+
+function createTreeNode(label, icon, isOpen, hasChildren, fIdx, sIdx) {
+  const item = document.createElement('div');
+  item.className='ti';
+  const row = document.createElement('div');
+  row.className='ti-row';
+  
+  let actions = '';
+  if (sIdx === null) {
+    actions = `<div class="ti-actions">
+      <button class="ti-act" onclick="event.stopPropagation(); addFolder(${fIdx})" title="新增資料夾">➕</button>
+      <button class="ti-act" onclick="event.stopPropagation(); renameFolder(${fIdx}, null)" title="重新命名分類">✎</button>
+      <button class="ti-act danger" onclick="event.stopPropagation(); deleteCategory(${fIdx})" title="刪除分類">🗑</button>
+    </div>`;
+  } else {
+    actions = `<div class="ti-actions">
+      <button class="ti-act" onclick="event.stopPropagation(); addNoteToFolder(${fIdx}, ${sIdx})" title="新增筆記">➕</button>
+      <button class="ti-act" onclick="event.stopPropagation(); renameFolder(${fIdx}, ${sIdx})" title="重新命名資料夾">✎</button>
+      <button class="ti-act danger" onclick="event.stopPropagation(); deleteFolder(${fIdx}, ${sIdx})" title="刪除資料夾">🗑</button>
+    </div>`;
+  }
+
+  row.innerHTML=`<span class="ti-toggle${hasChildren?' '+(isOpen?'open':''):''}">${hasChildren?'▶':''}</span><span class="ti-icon">${icon}</span><span class="ti-label">${label}</span>${actions}`;
+  item.appendChild(row);
+  return item;
+}
+
+function createNoteNode(noteId) {
+  const note = appData.notes[noteId];
+  const item = document.createElement('div');
+  item.className='ti';
+  const row = document.createElement('div');
+  row.className = 'ti-row' + (currentNoteId === noteId ? ' active' : '');
+  
+  let actions = `<div class="ti-actions">
+    <button class="ti-act" onclick="event.stopPropagation(); moveNotePrompt('${noteId}')" title="移動筆記">🚚</button>
+    <button class="ti-act" onclick="event.stopPropagation(); renameNote('${noteId}')" title="重新命名筆記">✎</button>
+    <button class="ti-act danger" onclick="event.stopPropagation(); deleteNote('${noteId}')" title="刪除筆記">🗑</button>
+  </div>`;
+  
+  row.innerHTML = `<span class="ti-toggle"></span><span class="ti-icon">📄</span><span class="ti-label">${note.title}</span>${actions}`;
+  row.onclick = () => loadNote(noteId);
+  item.appendChild(row);
+  return item;
+}
+
+function renderTrashBin(container) {
+  const trashWrap = document.createElement('div');
+  trashWrap.className = 'trash-section';
+  
+  const trashHead = document.createElement('div');
+  trashHead.className = 'ti';
+  const row = document.createElement('div');
+  row.className = 'ti-row';
+  
+  const hasTrash = appData.trash && appData.trash.length > 0;
+  row.innerHTML = `<span class="ti-toggle">${hasTrash?'▶':''}</span><span class="ti-icon">🗑️</span><span class="ti-label" style="color:var(--pk4); font-weight:600;">垃圾桶 (${appData.trash.length})</span>`;
+  trashHead.appendChild(row);
+  trashWrap.appendChild(trashHead);
+  
+  const trashBody = document.createElement('div');
+  trashBody.className = 'ti-children';
+  
+  if (hasTrash) {
+    row.onclick = (e) => {
+      e.stopPropagation();
+      trashBody.classList.toggle('open');
+      row.querySelector('.ti-toggle').classList.toggle('open');
+    };
+    
+    appData.trash.forEach((item, index) => {
+      const tItem = document.createElement('div');
+      tItem.className = 'ti';
+      const tRow = document.createElement('div');
+      tRow.className = 'ti-row';
+      
+      let icon = '📄';
+      if(item.type === 'category') icon = '📚';
+      if(item.type === 'folder') icon = '📂';
+      
+      let title = item.data.title || item.data.name;
+      
+      tRow.innerHTML = `<span class="ti-toggle"></span><span class="ti-icon">${icon}</span><span class="ti-label" style="color:var(--muted); text-decoration:line-through;">${title}</span>
+      <div class="ti-actions">
+        <button class="ti-act" onclick="event.stopPropagation(); restoreTrash(${index})" title="復原">↩</button>
+        <button class="ti-act danger" onclick="event.stopPropagation(); permanentDeleteTrash(${index})" title="永久刪除">❌</button>
+      </div>`;
+      tItem.appendChild(tRow);
+      trashBody.appendChild(tItem);
+    });
+  }
+  
+  trashWrap.appendChild(trashBody);
+  container.appendChild(trashWrap);
+}
+
+/* ==========================================================================
+   新增、重新命名與移動功能 (Add, Rename, Move)
+   ========================================================================== */
+function addCategory() {
+  const name = prompt("請輸入新分類名稱：");
+  if (name && name.trim()) {
+    appData.folders.push({ name: name.trim(), icon: "📚", open: true, subfolders: [], notes: [] });
+    saveData();
+    refreshTree();
+  }
+}
+
+function addFolder(fIdx) {
+  const name = prompt("請輸入新資料夾名稱：");
+  if (name && name.trim()) {
+    if(!appData.folders[fIdx].subfolders) appData.folders[fIdx].subfolders = [];
+    appData.folders[fIdx].subfolders.push({ name: name.trim(), icon: "📂", open: true, notes: [] });
+    appData.folders[fIdx].open = true;
+    saveData();
+    refreshTree();
+  }
+}
+
+function addNoteToFolder(fIdx, sIdx) {
+  const newId = 'note_' + Date.now();
+  const fName = appData.folders[fIdx].name;
+  const sName = appData.folders[fIdx].subfolders[sIdx].name;
+  
+  if(!appData.folders[fIdx].subfolders[sIdx].notes) appData.folders[fIdx].subfolders[sIdx].notes = [];
+  appData.folders[fIdx].subfolders[sIdx].notes.push(newId);
+  appData.folders[fIdx].subfolders[sIdx].open = true;
+  appData.folders[fIdx].open = true;
+  
+  appData.notes[newId] = { title: "新筆記", folderPath: `${fName} / ${sName}`, date: getToday(), tags: [], content: "<p><br></p>" };
+  saveData();
+  refreshTree();
+  loadNote(newId);
+  document.getElementById('noteTitle').focus();
+  document.getElementById('noteTitle').select();
+}
+
+function renameFolder(fIdx, sIdx) {
+  const isSub = sIdx !== null;
+  const currentName = isSub ? appData.folders[fIdx].subfolders[sIdx].name : appData.folders[fIdx].name;
+  const newName = prompt(`請輸入新的${isSub?'資料夾':'分類'}名稱：`, currentName);
+  
+  if (newName && newName.trim() !== "" && newName !== currentName) {
+    if (isSub) {
+      appData.folders[fIdx].subfolders[sIdx].name = newName;
+      const pName = appData.folders[fIdx].name;
+      appData.folders[fIdx].subfolders[sIdx].notes.forEach(nId => {
+        if(appData.notes[nId]) appData.notes[nId].folderPath = `${pName} / ${newName}`;
+      });
+    } else {
+      appData.folders[fIdx].name = newName;
+      if(appData.folders[fIdx].notes) {
+        appData.folders[fIdx].notes.forEach(nId => {
+          if(appData.notes[nId]) appData.notes[nId].folderPath = newName;
+        });
+      }
+      if(appData.folders[fIdx].subfolders) {
+        appData.folders[fIdx].subfolders.forEach(sub => {
+          if(sub.notes) {
+            sub.notes.forEach(nId => {
+              if(appData.notes[nId]) appData.notes[nId].folderPath = `${newName} / ${sub.name}`;
+            });
+          }
+        });
+      }
+    }
+    saveData();
+    refreshTree();
+    if(currentNoteId && appData.notes[currentNoteId]) {
+      document.getElementById('noteFolderDisplay').textContent = `📁 ${appData.notes[currentNoteId].folderPath}`;
+    }
+  }
+}
+
+function renameNote(noteId) {
+  const currentTitle = appData.notes[noteId].title;
+  const newTitle = prompt("請輸入新的筆記標題：", currentTitle);
+  if (newTitle && newTitle.trim() !== "" && newTitle !== currentTitle) {
+    appData.notes[noteId].title = newTitle;
+    saveData();
+    refreshTree();
+    if (currentNoteId === noteId) {
+      document.getElementById('noteTitle').value = newTitle;
+    }
+  }
+}
+
+function moveNotePrompt(noteId) {
+  openModal('move', noteId);
+}
+
+function executeMoveNote(noteId, fIdx, sIdx) {
+  removeNoteFromTree(noteId);
+  
+  let folderPath = "";
+  if (sIdx === null) {
+    if(!appData.folders[fIdx].notes) appData.folders[fIdx].notes = [];
+    appData.folders[fIdx].notes.push(noteId);
+    appData.folders[fIdx].open = true;
+    folderPath = appData.folders[fIdx].name;
+  } else {
+    if(!appData.folders[fIdx].subfolders[sIdx].notes) appData.folders[fIdx].subfolders[sIdx].notes = [];
+    appData.folders[fIdx].subfolders[sIdx].notes.push(noteId);
+    appData.folders[fIdx].subfolders[sIdx].open = true;
+    appData.folders[fIdx].open = true;
+    folderPath = `${appData.folders[fIdx].name} / ${appData.folders[fIdx].subfolders[sIdx].name}`;
+  }
+  
+  appData.notes[noteId].folderPath = folderPath;
+  saveData();
+  refreshTree();
+  closeModal();
+  
+  if (currentNoteId === noteId) {
+    document.getElementById('noteFolderDisplay').textContent = `📁 ${folderPath}`;
+  }
+}
+
+/* ==========================================================================
+   刪除與垃圾桶機制 (Delete & Trash)
+   ========================================================================== */
+function removeNoteFromTree(noteId) {
+  appData.folders.forEach(f => {
+    if (f.notes) {
+      const idx = f.notes.indexOf(noteId);
+      if (idx > -1) f.notes.splice(idx, 1);
+    }
+    if (f.subfolders) {
+      f.subfolders.forEach(s => {
+        if (s.notes) {
+          const idx = s.notes.indexOf(noteId);
+          if (idx > -1) s.notes.splice(idx, 1);
+        }
+      });
+    }
+  });
+}
+
+function deleteCategory(fIdx) {
+  if (confirm(`確定要刪除整個「${appData.folders[fIdx].name}」分類嗎？裡面的所有資料夾與筆記將移至垃圾桶。`)) {
+    const deletedCat = appData.folders.splice(fIdx, 1)[0];
+    appData.trash.push({
+      type: 'category',
+      data: deletedCat,
+      originalContext: { index: fIdx },
+      deletedAt: Date.now()
+    });
+    
+    if (currentNoteId) {
+      let isCurrentInside = false;
+      if (deletedCat.notes && deletedCat.notes.includes(currentNoteId)) isCurrentInside = true;
+      if (deletedCat.subfolders) {
+        deletedCat.subfolders.forEach(s => {
+          if (s.notes && s.notes.includes(currentNoteId)) isCurrentInside = true;
+        });
+      }
+      if (isCurrentInside) clearEditor();
+    }
+    
+    saveData();
+    refreshTree();
+  }
+}
+
+function deleteFolder(fIdx, sIdx) {
+  const folderName = appData.folders[fIdx].subfolders[sIdx].name;
+  if (confirm(`確定要刪除「${folderName}」資料夾嗎？裡面的筆記將移至垃圾桶。`)) {
+    const deletedFolder = appData.folders[fIdx].subfolders.splice(sIdx, 1)[0];
+    appData.trash.push({
+      type: 'folder',
+      data: deletedFolder,
+      originalContext: { categoryName: appData.folders[fIdx].name },
+      deletedAt: Date.now()
+    });
+    
+    if (currentNoteId && deletedFolder.notes && deletedFolder.notes.includes(currentNoteId)) {
+      clearEditor();
+    }
+    
+    saveData();
+    refreshTree();
+  }
+}
+
+function deleteNote(noteId) {
+  if (confirm(`確定要將筆記「${appData.notes[noteId].title}」移至垃圾桶嗎？`)) {
+    removeNoteFromTree(noteId);
+    
+    const noteData = appData.notes[noteId];
+    appData.trash.push({
+      type: 'note',
+      data: { id: noteId, ...noteData },
+      originalContext: { path: noteData.folderPath },
+      deletedAt: Date.now()
+    });
+    
+    delete appData.notes[noteId];
+    saveData();
+    refreshTree();
+
+    if (currentNoteId === noteId) {
+      clearEditor();
+    }
+  }
+}
+
+function restoreTrash(index) {
+  const item = appData.trash.splice(index, 1)[0];
+  
+  if (item.type === 'category') {
+    appData.folders.push(item.data); 
+  } else if (item.type === 'folder') {
+    const targetCatName = item.originalContext.categoryName;
+    let targetCat = appData.folders.find(f => f.name === targetCatName);
+    if (!targetCat) {
+      targetCat = { name: "未分類", icon: "📦", open: true, subfolders: [], notes: [] };
+      appData.folders.push(targetCat);
+    }
+    if (!targetCat.subfolders) targetCat.subfolders = [];
+    targetCat.subfolders.push(item.data);
+  } else if (item.type === 'note') {
+    const noteId = item.data.id;
+    const noteContent = { ...item.data };
+    delete noteContent.id;
+    appData.notes[noteId] = noteContent;
+    
+    let targetCat = appData.folders.find(f => f.name === "未分類");
+    if (!targetCat) {
+      targetCat = { name: "未分類", icon: "📦", open: true, subfolders: [], notes: [] };
+      appData.folders.push(targetCat);
+    }
+    if (!targetCat.notes) targetCat.notes = [];
+    targetCat.notes.push(noteId);
+    appData.notes[noteId].folderPath = "未分類"; 
+  }
+  
+  saveData();
+  refreshTree();
+}
+
+function permanentDeleteTrash(index) {
+  if (confirm('確定要永久刪除此項目嗎？刪除後將無法復原！')) {
+    appData.trash.splice(index, 1);
+    saveData();
+    refreshTree();
+  }
+}
+
+function clearEditor() {
+  currentNoteId = null;
+  document.getElementById('noteTitle').value = '';
+  document.getElementById('noteFolderDisplay').textContent = '📁 無';
+  document.getElementById('todayDate').textContent = '';
+  document.getElementById('tagArea').innerHTML = '';
+  document.getElementById('editor').innerHTML = '';
+  document.getElementById('saveStatus').textContent = '已儲存';
+  updateWC();
+}
+
+/* ==========================================================================
+   載入與一般功能 (Load Note, Tags, Panel)
+   ========================================================================== */
+function loadNote(id) {
+  if (!appData.notes[id]) return;
+  currentNoteId = id;
+  const note = appData.notes[id];
+  document.getElementById('noteTitle').value = note.title;
+  document.getElementById('noteFolderDisplay').textContent = `📁 ${note.folderPath}`;
+  document.getElementById('todayDate').textContent = note.date || getToday();
+  document.getElementById('editor').innerHTML = note.content;
+  renderTagsUI(note.tags);
+  refreshTree();
+  updateWC();
+  document.getElementById('saveStatus').textContent = '已儲存';
+  
+  const activeTab = document.querySelector('.rp-tab.active');
+  if (activeTab && activeTab.textContent === '大綱') {
+    switchRP('outline', activeTab);
+  } else if (activeTab && activeTab.textContent === '搜尋') {
+    // 切換筆記時清空本地搜尋結果
+    const sideInput = document.getElementById('sideSearchInput');
+    if (sideInput) sideInput.value = '';
+    doLocalSearch('');
+  }
+}
+
+function newNote() {
+  const newId = 'note_' + Date.now();
+  let uncategorized = appData.folders.find(f => f.name === "未分類");
+  if (!uncategorized) {
+    uncategorized = { name: "未分類", icon: "📦", open: true, subfolders: [], notes: [] };
+    appData.folders.push(uncategorized);
+  }
+  if (!uncategorized.notes) uncategorized.notes = [];
+  uncategorized.notes.push(newId);
+  uncategorized.open = true;
+  appData.notes[newId] = { title: "新筆記", folderPath: "未分類", date: getToday(), tags: [], content: "<p><br></p>" };
+  saveData();
+  refreshTree();
+  loadNote(newId);
+  document.getElementById('noteTitle').focus();
+  document.getElementById('noteTitle').select();
+}
+
+// ── 標籤管理 ──
+function renderTagsUI(tags) {
+  const area = document.getElementById('tagArea');
+  if(!tags) tags = [];
+  area.innerHTML = tags.map(t => `<span class="tag">${t}<span class="x" onclick="removeTag('${t}')">×</span></span>`).join('');
+}
+function removeTag(tagName) {
+  if(!currentNoteId) return;
+  const tags = appData.notes[currentNoteId].tags;
+  appData.notes[currentNoteId].tags = tags.filter(t => t !== tagName);
+  saveData();
+  renderTagsUI(appData.notes[currentNoteId].tags);
+}
+function addTagByName(tagName) {
+  if(!currentNoteId) return;
+  if(!appData.notes[currentNoteId].tags.includes(tagName)) {
+    appData.notes[currentNoteId].tags.push(tagName);
+    saveData();
+    renderTagsUI(appData.notes[currentNoteId].tags);
+  }
+}
+
+// ── 右側面板與大綱功能 ──
+function switchRP(type, tab){
+  document.querySelectorAll('.rp-tab').forEach(t=>t.classList.remove('active'));
+  tab.classList.add('active');
+  const pb=document.getElementById('rpBody');
+  if(type==='outline'){
+    updateOutline();
+  } else {
+    pb.innerHTML=`<div id="searchPane">
+      <input placeholder="在此筆記中搜尋..." id="sideSearchInput" oninput="doLocalSearch(this.value)">
+      <div id="localSearchRes" style="font-size:12px;color:var(--muted);margin-top:10px;">輸入關鍵字開始搜尋當前筆記</div>
+    </div>`;
+  }
+}
+
+function updateOutline() {
+  const activeTab = document.querySelector('.rp-tab.active');
+  if (!activeTab || activeTab.textContent !== '大綱') return;
+  const pb=document.getElementById('rpBody');
+  const editor=document.getElementById('editor');
+  const hs=editor.querySelectorAll('h2, h3');
+  if(hs.length===0){
+    pb.innerHTML='<div style="color:var(--muted);font-size:12px;text-align:center;margin-top:20px;">筆記中無標題</div>';
+    return;
+  }
+  let html='<div class="rp-sec">大綱導覽</div>';
+  hs.forEach((h, i)=>{
+    h.id = 'h_'+i;
+    const lv=h.tagName.toLowerCase()==='h2'?'h2':'h3';
+    html+=`<div class="oi ${lv}" onclick="document.getElementById('h_${i}').scrollIntoView({behavior:'smooth'})">${h.innerText}</div>`;
+  });
+  pb.innerHTML=html;
+}
+
+
+
+// ── 輔助函數：跳脫HTML字元 ──
+function escapeHtml(str) {
+  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+// ── 當前筆記區域搜尋 (Local Search) ──
+function doLocalSearch(q){
+  const res=document.getElementById('localSearchRes');
+  if(!res) return;
+  q = q.trim().toLowerCase();
+  if(!q){
+    res.innerHTML='輸入關鍵字開始搜尋當前筆記';
+    return;
+  }
+  
+  const editor = document.getElementById('editor');
+  const textNodes = [];
+  const walk = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT, null, false);
+  let node;
+  while(node = walk.nextNode()) {
+    textNodes.push(node);
+  }
+  
+  currentLocalMatches = [];
+  let matchId = 0;
+  let html = '';
+  
+  textNodes.forEach((tNode) => {
+    let text = tNode.nodeValue;
+    let lowerText = text.toLowerCase();
+    let startIndex = 0;
+    
+    while((startIndex = lowerText.indexOf(q, startIndex)) > -1) {
+      const matchText = text.substring(startIndex, startIndex + q.length);
+      const prefix = text.substring(Math.max(0, startIndex - 15), startIndex);
+      const suffix = text.substring(startIndex + q.length, Math.min(text.length, startIndex + q.length + 15));
+      
+      currentLocalMatches.push({
+        node: tNode,
+        start: startIndex,
+        end: startIndex + q.length
+      });
+      
+      html += `<div class="li-item" style="margin-bottom:6px;flex-direction:column;align-items:flex-start;" onclick="focusLocalMatch(${matchId})">
+        <div style="font-size:12px;color:var(--text); line-height:1.4; word-break:break-all;">...${escapeHtml(prefix)}<span style="background:var(--pk3);color:white;padding:0 2px;border-radius:2px;">${escapeHtml(matchText)}</span>${escapeHtml(suffix)}...</div>
+      </div>`;
+      
+      matchId++;
+      startIndex += q.length;
+    }
+  });
+  
+  if(currentLocalMatches.length > 0) {
+    res.innerHTML = html;
+  } else {
+    res.innerHTML = '<div style="padding:8px 0;color:var(--pk3);">找不到符合的結果</div>';
+  }
+}
+
+function focusLocalMatch(index) {
+  const match = currentLocalMatches[index];
+  if(!match) return;
+  
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  
+  const range = document.createRange();
+  if(!document.body.contains(match.node)) return;
+  
+  range.setStart(match.node, match.start);
+  range.setEnd(match.node, match.end);
+  sel.addRange(range);
+  
+  const parent = match.node.parentElement;
+  if (parent) {
+    parent.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+// ── 全域搜尋 (Global Search) ──
+function openGlobalSearchModal(q) {
+  document.getElementById('topSearchInput').value = ''; // 清空原本的搜尋框
+  openModal('globalSearch');
+  const modalInput = document.getElementById('globalSearchInput');
+  modalInput.value = q || '';
+  modalInput.focus();
+  doGlobalSearch(modalInput.value);
+}
+
+function doGlobalSearch(q){
+  const res = document.getElementById('globalSearchRes');
+  if(!res) return;
+  q = q.trim().toLowerCase();
+  if(!q){
+    res.innerHTML='<div style="color:var(--muted);font-size:12px;text-align:center;margin-top:20px;">請輸入關鍵字...</div>';
+    return;
+  }
+  let found = [];
+  for (const [id, note] of Object.entries(appData.notes)) {
+    if (note.title.toLowerCase().includes(q) || note.content.toLowerCase().includes(q)) {
+      found.push({id, title: note.title, folder: note.folderPath});
+    }
+  }
+  if(found.length > 0){
+    res.innerHTML=found.map(f => `<div class="li-item" style="margin-bottom:6px;flex-direction:column;align-items:flex-start;" onclick="loadNote('${f.id}'); closeModal();">
+      <div style="display:flex;gap:6px;width:100%;"><span>📄</span><span style="font-weight:600;color:var(--pk4);">${f.title}</span></div>
+      <div style="font-size:10px;color:var(--muted);padding-left:20px;">${f.folder}</div>
+    </div>`
+    ).join('');
+  } else {
+    res.innerHTML='<div style="padding:8px 0;color:var(--pk3);text-align:center;margin-top:20px;">找不到符合的筆記</div>';
+  }
+}
+
+/* ==========================================================================
+   編輯器工具 (Editor Tools)
+   ========================================================================== */
+function fmt(cmd){
+  document.execCommand(cmd, false, null);
+  autoSave();
+}
+function fmtBlock(tag){
+  if(!tag) return;
+  document.execCommand('formatBlock', false, tag);
+  autoSave();
+}
+function insertAtCursor(el){
+  const editor = document.getElementById('editor');
+  editor.focus();
+  const sel=window.getSelection();
+  if(sel && sel.rangeCount){
+    const r=sel.getRangeAt(0);
+    r.collapse(false);
+    r.insertNode(el);
+    r.setStartAfter(el);
+    r.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(r);
+  } else {
+    editor.appendChild(el);
+  }
+  const br=document.createElement('p');
+  br.innerHTML='<br>';
+  el.after(br);
+  autoSave();
+}
+function insertHL(){
+  const div=document.createElement('div');
+  div.className='b-hl';
+  div.contentEditable='true';
+  div.textContent='💡 ';
+  insertAtCursor(div);
+  div.focus();
+}
+function toggleEx(hdrElement){
+  const body = hdrElement.nextElementSibling;
+  const btn = hdrElement.querySelector('.b-ex-toggle');
+  if(body && btn){
+    const col = body.classList.toggle('collapsed');
+    btn.textContent = col ? '展開 ▼' : '收合 ▲';
+  }
+}
+document.getElementById('editor').addEventListener('click', function(e) {
+  const hdr = e.target.closest('.b-ex-hdr');
+  if(hdr) toggleEx(hdr);
+});
+
+/* ==========================================================================
+   彈出視窗與區塊插入邏輯 (Modal & Inserts)
+   ========================================================================== */
+let treeKids=[];
+function addChild(){
+  const list=document.getElementById('childList');
+  if(!list) return;
+  const idx=treeKids.length;
+  treeKids.push({text:'',subs:[]});
+  const div=document.createElement('div');
+  div.className='tree-child-item';
+  div.innerHTML=`<div class="tree-child-row">
+    <input class="mo-input" placeholder="子節點名稱" style="flex:1;" oninput="treeKids[${idx}].text=this.value">
+    <button class="mini-btn" onclick="addSub(${idx},this.closest('.tree-child-item'))">+ 子子節點</button>
+    <button class="mini-btn" onclick="this.closest('.tree-child-item').remove(); treeKids[${idx}].text=null;">✕</button>
+  </div><div class="tree-subs" id="subs_${idx}"></div>`;
+  list.appendChild(div);
+}
+function addSub(idx,container){
+  const sd=container.querySelector('#subs_'+idx);
+  const si=treeKids[idx].subs.length;
+  treeKids[idx].subs.push('');
+  const inp=document.createElement('input');
+  inp.className='mo-input';
+  inp.placeholder='子子節點名稱';
+  inp.style.marginBottom='4px';
+  inp.oninput=function(){ treeKids[idx].subs[si]=this.value; };
+  sd.appendChild(inp);
+}
+
+function openModal(type, targetId = null){
+  const ov=document.getElementById('moOverlay');
+  const mc=document.getElementById('moContent');
+  ov.classList.add('open');
+  
+  if(type==='globalSearch'){
+    mc.innerHTML=`<div class="mo-title">🔍 搜尋所有筆記 <button class="mo-close" onclick="closeModal()">×</button></div>
+      <input class="mo-input" id="globalSearchInput" placeholder="輸入關鍵字..." oninput="doGlobalSearch(this.value)" style="margin-bottom:12px;">
+      <div id="globalSearchRes" style="max-height:400px;overflow-y:auto;padding-right:4px;"></div>`;
+
+  } else if(type==='tree'){
+    treeKids=[];
+    mc.innerHTML=`<div class="mo-title">🌿 插入樹枝圖 <button class="mo-close" onclick="closeModal()">×</button></div>
+      <label class="mo-label">中心節點名稱</label>
+      <input class="mo-input" id="treeRoot" placeholder="例如：無權代理" style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <label class="mo-label" style="margin:0;">子節點設定</label>
+        <button class="mini-btn" onclick="addChild()">+ 新增子節點</button>
+      </div>
+      <div id="childList" style="max-height:300px;overflow-y:auto;padding-right:4px;"></div>
+      <div class="mo-footer">
+        <button class="btn-s" onclick="closeModal()">取消</button>
+        <button class="btn-p" onclick="doInsertTree()">插入</button>
+      </div>`;
+
+  } else if(type==='table'){
+    mc.innerHTML=`<div class="mo-title">⊞ 插入表格 <button class="mo-close" onclick="closeModal()">×</button></div>
+      <div class="mo-row"><label>欄數</label><input type="number" class="mo-num" id="tCols" value="4" min="1"></div>
+      <div class="mo-row"><label>列數</label><input type="number" class="mo-num" id="tRows" value="3" min="1"></div>
+      <div class="mo-row" style="margin-top:12px;"><label style="width:auto;display:flex;align-items:center;gap:6px;"><input type="checkbox" id="tHead" checked> 包含標題列 (深色背景)</label></div>
+      <div class="mo-footer"><button class="btn-s" onclick="closeModal()">取消</button><button class="btn-p" onclick="doInsertTable()">插入</button></div>`;
+
+
+} else if(type==='example'){
+    mc.innerHTML=`<div class="mo-title">📝 插入案例演練 <button class="mo-close" onclick="closeModal()">×</button></div>
+      <label class="mo-label">出處</label><input class="mo-input" id="exSource" placeholder="例如：112年司律..." style="margin-bottom:14px;">
+      <label class="mo-label">題目標題</label><input class="mo-input" id="exTitle" value="案例摘要（收合後顯示標題）" style="margin-bottom:14px;">
+      <label class="mo-label">題目內容</label><textarea class="mo-textarea" id="exQ" rows="3" placeholder="輸入題目..." style="margin-bottom:12px;"></textarea>
+      <label class="mo-label">擬答</label><textarea class="mo-textarea" id="exA" rows="4" placeholder="輸入擬答..."></textarea>
+      <div class="mo-footer">
+        <button class="btn-s" onclick="closeModal()">取消</button>
+        <button class="btn-p" onclick="doInsertExample()">插入</button>
+      </div>`;
+
+
+} else if(type==='link'){
+    // 取得所有筆記清單，產生下拉選單選項
+    let noteOptions = '<option value="">請選擇筆記...</option>';
+    for (const id in appData.notes) {
+      noteOptions += `<option value="${id}">${appData.notes[id].title}</option>`;
+    }
+
+    mc.innerHTML=`<div class="mo-title">🔗 插入超連結 <button class="mo-close" onclick="closeModal()">×</button></div>
+      <label class="mo-label">顯示文字</label>
+      <input class="mo-input" id="lText" placeholder="要顯示的文字" style="margin-bottom:12px;">
+      
+      <label class="mo-label">連結類型</label>
+      <div style="margin-bottom:12px;font-size:13px;">
+        <label style="margin-right:15px; cursor:pointer;">
+          <input type="radio" name="lt" value="ext" checked onchange="document.getElementById('extDiv').style.display='block'; document.getElementById('noteDiv').style.display='none';"> 外部網址
+        </label>
+        <label style="cursor:pointer;">
+          <input type="radio" name="lt" value="note" onchange="document.getElementById('extDiv').style.display='none'; document.getElementById('noteDiv').style.display='block';"> 其他筆記
+        </label>
+      </div>
+
+      <div id="extDiv">
+        <input class="mo-input" id="lUrl" placeholder="https://..." style="margin-bottom:12px;">
+      </div>
+
+      <div id="noteDiv" style="display:none; margin-bottom:12px;">
+        <select class="mo-input" id="lNoteId" style="width: 100%; border: 1px solid var(--pk2); border-radius: 9px; padding: 7px 11px; font-size: 13px; outline: none; font-family: inherit; color: var(--text);">
+          ${noteOptions}
+        </select>
+      </div>
+
+      <div class="mo-footer">
+        <button class="btn-s" onclick="closeModal()">取消</button>
+        <button class="btn-p" onclick="doInsertLink()">插入</button>
+      </div>`;
+      
+    // 自動填入反白文字
+    const sel = window.getSelection();
+    if (sel && sel.toString().trim() !== '') {
+      setTimeout(() => {
+        const lTextInput = document.getElementById('lText');
+        if (lTextInput) lTextInput.value = sel.toString();
+      }, 10);
+    }
+
+  } else if(type==='tag'){
+    mc.innerHTML=`<div class="mo-title">🏷 管理標籤 <button class="mo-close" onclick="closeModal()">×</button></div>
+      <div style="display:flex;gap:6px;margin-bottom:12px;">
+        <input class="mo-input" id="newTagInput" placeholder="輸入新標籤...">
+        <button class="btn-p" onclick="addTagFromInput()">新增</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">快速加入推薦標籤：</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;">
+        ${['重要','法條','判例','學說','爭點','必讀','重點','考古題'].map(t=>`<span class="tag" style="cursor:pointer;" onclick="addTagByName('${t}')">+ ${t}</span>`).join('')}
+      </div><div class="mo-footer"><button class="btn-p" onclick="closeModal()">完成</button></div>`;
+  } else if(type==='help'){
+    mc.innerHTML=`<div class="mo-title">💡 使用說明 <button class="mo-close" onclick="closeModal()">×</button></div>
+      <div style="font-size:13px;line-height:2.2;color:var(--text);">
+        <p><strong>💾 自動儲存</strong>：所有新增與編輯都會自動保存在您的瀏覽器中！</p>
+        <p><strong>🔍 全域搜尋</strong>：在頂部搜尋欄輸入文字，即可在所有筆記中搜尋！</p>
+        <p><strong>📄 內文搜尋</strong>：在右側面板切換至「搜尋」，尋找當前筆記中的文字並快速跳轉！</p>
+      </div>
+      <div class="mo-footer"><button class="btn-p" onclick="closeModal()">歐虧！</button></div>`;
+  } else if (type === 'move') {
+    let optionsHtml = '';
+    appData.folders.forEach((f, fIdx) => {
+      optionsHtml += `<option value="${fIdx}_null">📁 ${f.name} (直屬分類)</option>`;
+      if (f.subfolders) {
+        f.subfolders.forEach((s, sIdx) => {
+          optionsHtml += `<option value="${fIdx}_${sIdx}">&nbsp;&nbsp;&nbsp;&nbsp;📂 ${s.name}</option>`;
+        });
+      }
+    });
+
+    mc.innerHTML=`<div class="mo-title">🚚 移動筆記 <button class="mo-close" onclick="closeModal()">×</button></div>
+      <label class="mo-label">選擇目標位置</label>
+      <select class="mo-input" id="moveTarget" style="margin-bottom:12px;">
+        ${optionsHtml}
+      </select>
+      <div class="mo-footer">
+        <button class="btn-s" onclick="closeModal()">取消</button>
+        <button class="btn-p" onclick="
+          const val = document.getElementById('moveTarget').value.split('_');
+          const fIdx = parseInt(val[0]);
+          const sIdx = val[1] === 'null' ? null : parseInt(val[1]);
+          executeMoveNote('${targetId}', fIdx, sIdx);
+        ">移動</button>
+      </div>`;
+  }
+}
+
+function addTagFromInput() {
+  const input = document.getElementById('newTagInput');
+  const val = input.value.trim();
+  if(val) {
+    addTagByName(val);
+    input.value = '';
+  }
+}
+
+function closeModal(){
+  document.getElementById('moOverlay').classList.remove('open');
+}
+function closeMoOut(e){
+  if(e.target.id==='moOverlay') closeModal();
+}
+
+// ── 插入功能邏輯 ──
+function doInsertTree(){
+  const root=(document.getElementById('treeRoot')||{}).value||'核心';
+  let html=`<div class="b-tree"><div class="b-tree-title">🌿 樹枝圖結構</div>
+  <svg class="mind-svg" viewBox="0 0 500 ${(treeKids.length+2)*40}" xmlns="http://www.w3.org/2000/svg">
+  
+  <rect x="10" y="40" width="80" height="30" rx="8" fill="#d9e4eb" stroke="#7d8f9e" stroke-width="1.5"/>
+  <text x="50" y="59" font-size="12" font-weight="bold" fill="#3a2e2e" text-anchor="middle">${root}</text>`;
+  
+  let curY=10;
+  treeKids.forEach(k=>{
+    if(!k.text) return;
+    
+    // 連接線：改為中度霧藍(lv2)
+    html+=`<path d="M90 55 L 120 55 L 120 ${curY+15} L 140 ${curY+15}" fill="none" stroke="#b9c9d6" stroke-width="1.5" stroke-linejoin="round"/>
+    
+    <rect x="140" y="${curY}" width="90" height="26" rx="6" fill="#ffffff" stroke="#7d8f9e" stroke-width="1"/>
+    <text x="145" y="${curY+17}" font-size="12" fill="#3a2e2e">${k.text}</text>`;
+    
+    k.subs.forEach(s=>{
+      if(!s) return;
+      
+      // 次層連接線
+      html+=`<path d="M230 ${curY+13} L 260 ${curY+13}" fill="none" stroke="#b9c9d6" stroke-width="1"/>
+      
+      <rect x="260" y="${curY}" width="100" height="24" rx="4" fill="#f2f6f9" stroke="#d9e4eb"/>
+      <text x="265" y="${curY+16}" font-size="12" fill="#7d8f9e">${s}</text>`;
+      curY+=30;
+    });
+    if(k.subs.length===0) curY+=34;
+  });
+  
+  html+=`</svg></div>`;
+  const div=document.createElement('div');
+  div.innerHTML=html;
+  insertAtCursor(div.firstChild);
+  closeModal();
+}
+
+function doInsertTable(){
+  const cols=parseInt((document.getElementById('tCols')||{}).value)||4;
+  const rows=parseInt((document.getElementById('tRows')||{}).value)||3;
+  const head=(document.getElementById('tHead')||{}).checked!==false;
+  let html='<div class="b-table-wrap"><table class="note-table">';
+  if(head) html+='<thead><tr>'+Array(cols).fill(0).map((_,i)=>`<th contenteditable="true">欄位 ${i+1}</th>`).join('')+'</tr></thead>';
+  html+='<tbody>';
+  for(let r=0;r<rows;r++) html+='<tr>'+Array(cols).fill('<td contenteditable="true"></td>').join('')+'</tr>';
+  html+='</tbody></table></div>';
+  const tmp=document.createElement('div');
+  tmp.innerHTML=html;
+  insertAtCursor(tmp.firstChild);
+  closeModal();
+}
+
+
+
+function doInsertExample() {
+  const source = document.getElementById('exSource').value.trim();
+  const title = document.getElementById('exTitle').value.trim() || '案例演練';
+  const q = document.getElementById('exQ').value.trim() || '（無題目內容）';
+  const a = document.getElementById('exA').value.trim() || '（無擬答）';
+  const displayTitle = source ? `【${source}】 ${title}` : title;
+
+  // 使用 b-ex-btn-action 避開原本 b-ex-toggle 的全域腳本衝突
+  // 在 onclick 加入 stopPropagation() 確保點擊不會被父層以外的腳本攔截
+  const html = `
+    <div class="b-ex" contenteditable="false" style="margin: 1em 0;">
+      <div class="b-ex-hdr" onclick="
+        event.stopPropagation();
+        const body = this.nextElementSibling;
+        const btn = this.querySelector('.b-ex-btn-action');
+        const isCollapsed = body.classList.toggle('collapsed');
+        btn.innerText = isCollapsed ? '展開 ＋' : '收合 －';
+      " style="cursor: pointer; display: flex; justify-content: space-between; align-items: center;">
+        <div class="b-ex-hdr-t">📝 ${displayTitle}</div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+           <span onclick="this.closest('.b-ex').remove(); event.stopPropagation();" title="徹底刪除此題" style="cursor: pointer; font-size: 12px; color: #b08080; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.6); border: 1px solid rgba(176,128,128,0.3);">🗑️ 刪除</span>
+           <button class="b-ex-btn-action" style="background:none; border:1px solid #ccc; border-radius:4px; cursor:pointer; font-size:12px; padding:2px 6px; color:inherit;">收合 －</button>
+        </div>
+      </div>
+      <div class="b-ex-body" contenteditable="true">
+        <div class="ex-sec">
+          <div class="ex-sec-t">Question / 題目</div>
+          <div class="ex-q">${q.replace(/\n/g, '<br>')}</div>
+        </div>
+        <div class="ex-sec">
+          <div class="ex-sec-t">Answer / 擬答</div>
+          <div class="ex-a">${a.replace(/\n/g, '<br>')}</div>
+        </div>
+      </div>
+    </div><p><br></p>
+  `;
+  
+  document.getElementById('editor').focus();
+  document.execCommand('insertHTML', false, html);
+  closeModal(); 
+}
+
+
+
+function doInsertLink(){
+  const text = (document.getElementById('lText') || {}).value || '連結';
+  const isExt = document.querySelector('input[name="lt"][value="ext"]').checked;
+  
+  const a = document.createElement('a');
+  a.textContent = text;
+  
+  if (isExt) {
+    // 取得使用者輸入的外部連結網址
+    const url = (document.getElementById('lUrl') || {}).value || '#';
+    a.href = url;
+    a.target = '_blank';
+    
+    // 新增 onclick 事件，確保在編輯模式下點選也能成功開啟外部網頁
+    a.setAttribute('onclick', "window.open(this.href, '_blank');");
+  } else {
+    const noteId = (document.getElementById('lNoteId') || {}).value;
+    if (!noteId) {
+      alert("請選擇要連結的筆記！");
+      return;
+    }
+    a.href = "javascript:void(0);";
+    // 呼叫載入筆記的方法
+    a.setAttribute('onclick', `loadNote('${noteId}')`);
+  }
+  
+  insertAtCursor(a);
+  closeModal();
+}
+
+
+
+function updateWC(){ 
+  const t = document.getElementById('editor').innerText||''; 
+  document.getElementById('wordCount').textContent = '字數：' + t.replace(/\s+/g,'').length; 
+}
+
+
+/* ==========================================================================
+   自動項次清單功能 (Auto List Formatting)
+   ========================================================================== */
+const chnNums = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十'];
+function nextChnNum(str) {
+    let idx = chnNums.indexOf(str);
+    if(idx !== -1 && idx < chnNums.length - 1) return chnNums[idx+1];
+    return str; 
+}
+
+// 處理下拉選單插入項次（自動帶入縮排用的全形空白）
+function insertList(type) {
+  let text = '';
+  if(type === '1') text = '一、';
+  else if(type === '2') text = '　（一）';
+  else if(type === '3') text = '　　1. ';
+  else if(type === '4') text = '　　　(1) ';
+  else if(type === '5') text = '　　　　A、';
+  
+  if(text) {
+    const sel = window.getSelection();
+    if(sel.rangeCount > 0) {
+        let node = sel.getRangeAt(0).startContainer;
+        if(node.nodeType === 3) node = node.parentNode;
+        const block = node.closest('p, div, h2, h3, h4, h5, h6, li') || node;
+        // 如果該行是空的，先清空預設空白再插入，確保對齊乾淨
+        if(block && block.textContent.trim() === '') {
+            block.innerHTML = ''; 
+            const range = document.createRange();
+            range.setStart(block, 0);
+            range.collapse(true);
+            sel.removeAllRanges();
+            sel.addRange(range);
+        }
+    }
+    document.execCommand('insertText', false, text);
+    document.getElementById('editor').focus();
+  }
+}
+
+// 監聽 Enter 鍵，自動延續下一個編號或取消編號
+document.getElementById('editor').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    const sel = window.getSelection();
+    if(!sel.rangeCount) return;
+    const range = sel.getRangeAt(0);
+    
+    let node = range.startContainer;
+    if(node.nodeType === 3) node = node.parentNode;
+    
+    const block = node.closest('p, div, h2, h3, h4, h5, h6, li') || node;
+    if (!block) return;
+    let text = block.textContent;
+    
+    // 定義各階層的正規表達式與下一碼的生成邏輯，並保留上一行的縮排(space)
+    const regexes = [
+      { pattern: /^([　\s]*)([零一二三四五六七八九十]+)、(.*)$/, format: (space, num) => space + nextChnNum(num) + '、' },
+      { pattern: /^([　\s]*)[（\(]([零一二三四五六七八九十]+)[）\)](.*)$/, format: (space, num) => space + '（' + nextChnNum(num) + '）' },
+      { pattern: /^([　\s]*)(\d+)[、\.](.*)$/, format: (space, num) => space + (parseInt(num)+1) + '. ' },
+      { pattern: /^([　\s]*)[（\(](\d+)[）\)](.*)$/, format: (space, num) => space + '(' + (parseInt(num)+1) + ') ' },
+      { pattern: /^([　\s]*)([A-Za-z])[、\.](.*)$/, format: (space, char) => space + String.fromCharCode(char.charCodeAt(0) + 1) + '、' }
+    ];
+
+    for (let r of regexes) {
+      let match = text.match(r.pattern);
+      if (match) {
+        let space = match[1];
+        let num = match[2];
+        let rest = match[3];
+        
+        // 【機制】如果該行只有編號沒有輸入內容，再按一次 Enter 會直接取消編號並變為普通空行
+        if (rest.trim() === '') {
+          e.preventDefault();
+          block.innerHTML = '<br>';
+          const newRange = document.createRange();
+          newRange.setStart(block, 0);
+          newRange.collapse(true);
+          sel.removeAllRanges();
+          sel.addRange(newRange);
+          return;
+        }
+        
+        // 進入下一行並自動帶入下一個編號與原有縮排
+        e.preventDefault();
+        let nextStr = r.format(space, num);
+        
+        document.execCommand('insertParagraph', false);
+        document.execCommand('insertText', false, nextStr);
+        return;
+      }
+    }
+  }
+});
+
+
+// 自動監聽編輯器，當內容被刪光時自動移除殘留的結構框
+document.getElementById('editor').addEventListener('keyup', function(e) {
+  if (e.key === 'Backspace' || e.key === 'Delete') {
+    // 找出所有的重點區塊 (b-hl) 與案例區塊 (b-ex)
+    const blocks = this.querySelectorAll('.b-hl, .b-ex');
+    
+    blocks.forEach(block => {
+      // 檢查區塊內是否已經完全沒有文字或剩下一堆空白
+      // 如果是 b-hl 且裡面沒文字了，直接移除該行
+      if (block.classList.contains('b-hl') && block.innerText.trim() === '') {
+        block.remove();
+      }
+      
+      // 如果案例演練區塊的 body 被刪到全空，也可以自動清理（可選）
+      const body = block.querySelector('.b-ex-body');
+      if (body && body.innerText.trim() === '' && !block.contains(e.target)) {
+        // 只有當游標不在裡面且內容為空時才移除，避免誤刪
+      }
+    });
+  }
+});
+
+
+// 綁定統整性的刪除監聽器
+document.getElementById('editor').addEventListener('keyup', function(e) {
+  // 只針對刪除鍵或倒退鍵觸發
+  if (e.key === 'Backspace' || e.key === 'Delete') {
+    const editor = this;
+
+    // 🌟 情境 1：終極全選刪除
+    // 如果整個編輯器被刪到沒有任何文字，直接強制重置為乾淨的白紙
+    // 這會把所有殘留的表格框、重點線、大標題、案例模板全部一掃而空
+    if (editor.textContent.trim() === '') {
+      editor.innerHTML = '<p><br></p>';
+      
+      // 將游標重新定位到乾淨的新段落中
+      const range = document.createRange();
+      const sel = window.getSelection();
+      range.setStart(editor.firstChild, 0);
+      range.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(range);
+      return; // 已經全清空，不須執行後續檢查
+    }
+
+    // 🌟 情境 2：局部區塊的空殼清理
+    const sel = window.getSelection();
+    const currentNode = sel.rangeCount > 0 ? sel.anchorNode : null;
+    
+    // 尋找所有可能殘留空殼的元素：重點、案例、表格、樹枝圖、標題一、標題二
+    const blocks = editor.querySelectorAll('.b-hl, .b-ex, .b-table-wrap, .b-tree, h2, h3');
+    
+    blocks.forEach(block => {
+      // 判斷：如果該區塊已經被刪到「一點文字都不剩」
+      if (block.textContent.trim() === '') {
+        
+        // 情況 A：如果游標已經離開了這個區塊，代表這是一個被遺棄的空殼，直接刪除
+        if (!block.contains(currentNode)) {
+          block.remove();
+        } 
+        // 情況 B：如果游標還在這個空區塊內...
+        else {
+          // 如果它是表格、案例演練、樹狀圖這種「結構複雜無法輕易退回一般文字」的元素
+          // 我們直接將它解體，替換成一個普通的空白段落，讓游標可以順利繼續往下打字
+          if (block.classList.contains('b-table-wrap') || block.classList.contains('b-ex') || block.classList.contains('b-tree')) {
+            const p = document.createElement('p');
+            p.innerHTML = '<br>';
+            block.replaceWith(p);
+            
+            // 重新把游標對準這個新段落
+            const newRange = document.createRange();
+            newRange.setStart(p, 0);
+            newRange.collapse(true);
+            sel.removeAllRanges();
+            sel.addRange(newRange);
+          }
+          // 註：如果是大標題 (h2, h3) 或重點 (.b-hl)，且游標還在裡面，先保留不刪
+          // 讓你可以繼續輸入新的標題；如果不想打字了，再按一次 Backspace 瀏覽器就會把它退回一般段落了。
+        }
+      }
+    });
+  }
+});
+
+</script>
+</body>
+</html>
